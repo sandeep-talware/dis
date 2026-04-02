@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
+         http://maven.apache.org/xsd/maven-4.0.0.xsd">
+
+    <modelVersion>4.0.0</modelVersion>
+
+    <!-- ============================================================
+         PARENT
+         ============================================================ -->
+    <parent>
+        <groupId>com.dis</groupId>
+        <artifactId>database-intelligence-system</artifactId>
+        <version>1.0.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>dis-config</artifactId>
+    <packaging>jar</packaging>
+    <n>DIS — Config</n>
+    <description>
+        Multi-file YAML connection-profile management module.
+        Responsibilities:
+          - YamlConnectionParser     : parses *.yml files → ConnectionProfile records
+          - ConnectionProfileLoader  : scans directory, builds index, WatchService hot-reload
+          - ConnectionProfileManager : session-scoped active-profile service
+          - AppConfig                : @ConfigurationProperties binding for all DIS settings
+          - H2DatabaseConfig         : H2 DataSource + JPA EntityManagerFactory + Flyway
+          - DisConfigAutoConfiguration : Spring @Configuration wiring all beans above
+
+        Depends on dis-common for domain models and EncryptionUtils.
+        All other modules depend on this module for configuration access.
+    </description>
+
+    <dependencies>
+
+        <!-- ── Internal: shared domain models and utilities ───────────────── -->
+        <dependency>
+            <groupId>com.dis</groupId>
+            <artifactId>dis-common</artifactId>
+        </dependency>
+
+        <!-- ── Spring Boot Web (REST layer auto-config, used by dis-api) ──── -->
+        <!-- Scope: compile — needed at runtime for @Value, @Bean, etc. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter</artifactId>
+        </dependency>
+
+        <!-- ── Spring Boot Data JPA (H2 entity management) ──────────────── -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-jpa</artifactId>
+        </dependency>
+
+        <!-- ── Spring Boot Validation (Bean Validation on AppConfig) ──────── -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-validation</artifactId>
+        </dependency>
+
+        <!-- ── Spring Boot Config Processor (IDE YAML auto-completion) ────── -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-configuration-processor</artifactId>
+            <optional>true</optional>
+        </dependency>
+
+        <!-- ── H2 Embedded Database (app metadata storage) ──────────────── -->
+        <dependency>
+            <groupId>com.h2database</groupId>
+            <artifactId>h2</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+
+        <!-- ── Flyway — manages H2 schema migrations ─────────────────────── -->
+        <dependency>
+            <groupId>org.flywaydb</groupId>
+            <artifactId>flyway-core</artifactId>
+        </dependency>
+
+        <!-- ── SnakeYAML — parses *.yml connection profile files ─────────── -->
+        <!-- Spring Boot BOM pins a tested version; we just declare the dep. -->
+        <dependency>
+            <groupId>org.yaml</groupId>
+            <artifactId>snakeyaml</artifactId>
+        </dependency>
+
+        <!-- ── HikariCP — connection pool for H2 DataSource ─────────────── -->
+        <!-- Spring Boot BOM manages version. -->
+        <dependency>
+            <groupId>com.zaxxer</groupId>
+            <artifactId>HikariCP</artifactId>
+        </dependency>
+
+        <!-- ── Lombok (JPA entity boilerplate) ───────────────────────────── -->
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <optional>true</optional>
+        </dependency>
+
+    </dependencies>
+
+</project>

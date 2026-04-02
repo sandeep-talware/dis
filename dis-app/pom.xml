@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
+         http://maven.apache.org/xsd/maven-4.0.0.xsd">
+
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.dis</groupId>
+        <artifactId>database-intelligence-system</artifactId>
+        <version>1.0.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>dis-app</artifactId>
+    <packaging>jar</packaging>
+    <n>DIS — Application (Runnable)</n>
+    <description>
+        Spring Boot application assembler.
+        This is the ONLY module that produces an executable fat JAR.
+        It wires together all other modules and provides:
+          - Main class (@SpringBootApplication)
+          - application.yml / application-dev.yml
+          - H2 embedded datasource (app metadata storage)
+          - Flyway migrations for H2 schema (query history, connections, etc.)
+          - Static React frontend resources (copied from dis-frontend build)
+    </description>
+
+    <dependencies>
+
+        <!-- ── All feature modules assembled here ─────────────────────── -->
+        <dependency>
+            <groupId>com.dis</groupId>
+            <artifactId>dis-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.dis</groupId>
+            <artifactId>dis-ai</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.dis</groupId>
+            <artifactId>dis-tools</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.dis</groupId>
+            <artifactId>dis-migration</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.dis</groupId>
+            <artifactId>dis-adapter</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.dis</groupId>
+            <artifactId>dis-config</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.dis</groupId>
+            <artifactId>dis-common</artifactId>
+        </dependency>
+
+        <!-- ── Spring Boot starters (web, data-jpa, actuator already
+             pulled transitively, listed here for clarity) ─────────────── -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-jpa</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-actuator</artifactId>
+        </dependency>
+
+        <!-- ── H2 embedded database — app metadata (query history etc.) -->
+        <dependency>
+            <groupId>com.h2database</groupId>
+            <artifactId>h2</artifactId>
+            <!-- Spring Boot BOM provides version; runtime only -->
+            <scope>runtime</scope>
+        </dependency>
+
+        <!-- ── Flyway — manages H2 schema migrations automatically ────
+             Scripts in src/main/resources/db/migration/V*.sql -->
+        <dependency>
+            <groupId>org.flywaydb</groupId>
+            <artifactId>flyway-core</artifactId>
+        </dependency>
+
+        <!-- ── Spring Boot DevTools (hot-reload in dev) ───────────────  -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-devtools</artifactId>
+            <scope>runtime</scope>
+            <optional>true</optional>
+        </dependency>
+
+        <!-- ── Spring Boot Configuration Processor ─────────────────────
+             Generates IDE metadata for application.yml auto-completion. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-configuration-processor</artifactId>
+            <optional>true</optional>
+        </dependency>
+
+    </dependencies>
+
+    <build>
+        <plugins>
+
+            <!-- ── Spring Boot Maven plugin — creates the fat/uber JAR ──
+                 Only activated in this assembly module, not in others. -->
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <goals>
+                            <!-- repackage wraps compile output + all deps -->
+                            <goal>repackage</goal>
+                        </goals>
+                    </execution>
+                </executions>
+                <configuration>
+                    <!-- Exclude Lombok from the fat JAR — compile-time only -->
+                    <excludes>
+                        <exclude>
+                            <groupId>org.projectlombok</groupId>
+                            <artifactId>lombok</artifactId>
+                        </exclude>
+                    </excludes>
+                    <!-- Main class explicitly set for clarity -->
+                    <mainClass>com.dis.app.DatabaseIntelligenceApplication</mainClass>
+                </configuration>
+            </plugin>
+
+            <!-- ── Flyway Maven plugin — optional: run migrations via CLI -->
+            <plugin>
+                <groupId>org.flywaydb</groupId>
+                <artifactId>flyway-maven-plugin</artifactId>
+                <version>10.13.0</version>
+                <configuration>
+                    <url>jdbc:h2:file:./data/dis-meta;AUTO_SERVER=TRUE</url>
+                    <user>sa</user>
+                    <password></password>
+                    <locations>
+                        <location>classpath:db/migration</location>
+                    </locations>
+                </configuration>
+                <dependencies>
+                    <dependency>
+                        <groupId>com.h2database</groupId>
+                        <artifactId>h2</artifactId>
+                        <version>2.2.224</version>
+                    </dependency>
+                </dependencies>
+            </plugin>
+
+        </plugins>
+    </build>
+
+</project>

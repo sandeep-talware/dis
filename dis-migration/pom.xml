@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
+         http://maven.apache.org/xsd/maven-4.0.0.xsd">
+
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.dis</groupId>
+        <artifactId>database-intelligence-system</artifactId>
+        <version>1.0.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>dis-migration</artifactId>
+    <packaging>jar</packaging>
+    <n>DIS — Migration Engine</n>
+    <description>
+        Cross-database schema and data migration engine.
+
+        api/
+          MigrationStrategy          — interface: validate / migrate / rollback
+          MigrationProgressCallback  — per-batch/table progress events
+
+        model/
+          MigrationPlan              — immutable job specification (tables, flags, batch size)
+          MigrationReport            — final migration outcome with per-table results
+          TableMigrationResult       — per-table schema + row counts + errors
+          ValidationResult           — pre-migration check: errors, warnings, type conflicts
+          MigrationProgressDTO       — live progress for REST polling
+
+        engine/
+          MigrationEngine            — orchestrates 7-stage pipeline:
+                                       validate → extract DDL → translate → create schema
+                                       → stream data → validate row counts → apply indexes/FKs
+                                       Async execution, H2 progress persistence, rollback
+          SchemaTranslator           — full 6-direction type mapping matrix
+                                       (Oracle↔PG, Oracle↔MSSQL, PG↔MSSQL)
+          DataStreamer               — cursor-based batch streaming, never loads table into RAM
+          MigrationValidator         — pre + post migration checks (connectivity, types, row counts)
+
+        service/
+          MigrationService           — facade: plan / start / progress / cancel / list / report
+    </description>
+
+    <dependencies>
+
+        <!-- ── Internal ──────────────────────────────────────────────────── -->
+        <dependency>
+            <groupId>com.dis</groupId>
+            <artifactId>dis-common</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.dis</groupId>
+            <artifactId>dis-config</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.dis</groupId>
+            <artifactId>dis-adapter</artifactId>
+        </dependency>
+
+        <!-- ── Spring Boot Starter (DI, @Service, @Async) ────────────────── -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter</artifactId>
+        </dependency>
+
+        <!-- ── Spring Data JPA (MigrationJob persistence in H2) ─────────── -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-jpa</artifactId>
+        </dependency>
+
+        <!-- ── Spring TX (@Transactional for job status updates) ──────────── -->
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-tx</artifactId>
+        </dependency>
+
+        <!-- ── Jakarta Persistence (@PersistenceContext EntityManager) ────── -->
+        <dependency>
+            <groupId>jakarta.persistence</groupId>
+            <artifactId>jakarta.persistence-api</artifactId>
+        </dependency>
+
+        <!-- ── Jakarta Validation (MigrationPlan field validation) ──────────  -->
+        <dependency>
+            <groupId>jakarta.validation</groupId>
+            <artifactId>jakarta.validation-api</artifactId>
+        </dependency>
+
+        <!-- ── Lombok ────────────────────────────────────────────────────── -->
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <optional>true</optional>
+        </dependency>
+
+        <!-- ── H2 (test — verifies DataStreamer with in-memory DB) ──────── -->
+        <dependency>
+            <groupId>com.h2database</groupId>
+            <artifactId>h2</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- ── Spring Boot Test ──────────────────────────────────────────── -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- ── Testcontainers (integration tests with real PG/MSSQL) ─────── -->
+        <dependency>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>postgresql</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+    </dependencies>
+
+</project>

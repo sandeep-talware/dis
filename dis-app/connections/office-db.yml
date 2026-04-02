@@ -1,0 +1,125 @@
+# ==============================================================
+# DIS Connection Profile: office-db
+# File: connections/office-db.yml
+#
+# This file defines one or more named database connections.
+# Select the active profile at runtime via:
+#   dis.connections.active-profile=office-db
+# or in the UI connection selector.
+#
+# Passwords are AES-256-GCM encrypted when
+#   dis.connections.encryption.enabled=true
+# Use the DIS CLI to encrypt a plaintext password:
+#   java -jar dis-app.jar --encrypt "mypassword"
+#
+# Supported dbType values: ORACLE | POSTGRESQL | MSSQL
+# ==============================================================
+
+profile:
+  name: office-db
+  description: "Office environment — DWH (Oracle) + Analytics (PostgreSQL) + Legacy (MSSQL)"
+  version: 1
+  createdBy: admin
+  tags:
+    - office
+    - production
+
+connections:
+
+  # ── Oracle Data Warehouse ──────────────────────────────────────
+  - id: oracle-dwh
+    name: "Oracle DWH"
+    dbType: ORACLE
+    host: oracle-dwh.internal.corp.com
+    port: 1521
+    # For Oracle: use either serviceName OR sid (not both)
+    serviceName: DWPROD
+    # sid: DWPROD        # Alternative: use SID instead of service name
+    username: dw_reader
+    # AES-256-GCM encrypted password (Base64).
+    # Plaintext equivalent: "S3cur3P@ssw0rd!"
+    # Generate with: java -jar dis-app.jar --encrypt "S3cur3P@ssw0rd!"
+    password: "ENC(abc123base64encryptedvalue==)"
+    pool:
+      maximumPoolSize: 10
+      minimumIdle: 2
+      connectionTimeoutMs: 30000
+      idleTimeoutMs: 600000
+      maxLifetimeMs: 1800000
+    properties:
+      oracle.net.ssl_version: "1.2"
+      oracle.jdbc.fanEnabled: "false"
+    metadata:
+      description: "Enterprise Oracle 19c Data Warehouse — read-only user"
+      environment: production
+      team: data-engineering
+
+  # ── PostgreSQL Analytics DB ─────────────────────────────────────
+  - id: pg-analytics
+    name: "PostgreSQL Analytics"
+    dbType: POSTGRESQL
+    host: pg-analytics.internal.corp.com
+    port: 5432
+    database: analytics
+    username: analytics_app
+    password: "ENC(xyz789base64encryptedvalue==)"
+    pool:
+      maximumPoolSize: 20
+      minimumIdle: 5
+      connectionTimeoutMs: 20000
+      idleTimeoutMs: 300000
+      maxLifetimeMs: 900000
+    properties:
+      # PostgreSQL-specific driver properties
+      ssl: "true"
+      sslmode: "require"
+      currentSchema: "analytics,public"
+      ApplicationName: "DIS-Platform"
+    metadata:
+      description: "PostgreSQL 15 analytics read replica"
+      environment: production
+      team: analytics
+
+  # ── Microsoft SQL Server Legacy App DB ─────────────────────────
+  - id: mssql-legacy
+    name: "MSSQL Legacy"
+    dbType: MSSQL
+    host: mssql-legacy.internal.corp.com
+    port: 1433
+    database: LegacyAppDB
+    username: app_readonly
+    password: "ENC(mno456base64encryptedvalue==)"
+    pool:
+      maximumPoolSize: 8
+      minimumIdle: 2
+      connectionTimeoutMs: 30000
+      idleTimeoutMs: 600000
+      maxLifetimeMs: 1800000
+    properties:
+      # MSSQL-specific driver properties
+      encrypt: "true"
+      trustServerCertificate: "false"
+      loginTimeout: "30"
+      applicationName: "DIS-Platform"
+    metadata:
+      description: "SQL Server 2019 legacy application database — read-only"
+      environment: production
+      team: platform
+
+  # ── Local Dev PostgreSQL (plaintext password — encryption disabled in dev)
+  - id: local-dev-pg
+    name: "Local Dev Postgres"
+    dbType: POSTGRESQL
+    host: localhost
+    port: 5432
+    database: devdb
+    username: devuser
+    password: "devpassword"              # Plaintext OK when encryption.enabled=false
+    pool:
+      maximumPoolSize: 5
+      minimumIdle: 1
+      connectionTimeoutMs: 5000
+    metadata:
+      description: "Local Docker PostgreSQL for development"
+      environment: development
+      team: local

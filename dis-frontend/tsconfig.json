@@ -1,0 +1,49 @@
+{
+  "compilerOptions": {
+    /* Language / Target */
+    "target":               "ES2022",
+    "lib":                  ["ES2022", "DOM", "DOM.Iterable"],
+    "module":               "ESNext",
+    "moduleResolution":     "bundler",
+    "useDefineForClassFields": true,
+
+    /* JSX */
+    "jsx":                  "react-jsx",
+
+    /* Strict mode — all checks enabled */
+    "strict":               true,
+    "noImplicitAny":        true,
+    "strictNullChecks":     true,
+    "strictFunctionTypes":  true,
+    "strictBindCallApply":  true,
+    "strictPropertyInitialization": true,
+    "noImplicitThis":       true,
+    "alwaysStrict":         true,
+    "noUncheckedIndexedAccess": true,
+
+    /* Additional checks */
+    "noUnusedLocals":       true,
+    "noUnusedParameters":   true,
+    "exactOptionalPropertyTypes": false,
+    "noImplicitReturns":    true,
+    "noFallthroughCasesInSwitch": true,
+
+    /* Module resolution */
+    "resolveJsonModule":    true,
+    "allowSyntheticDefaultImports": true,
+    "esModuleInterop":      true,
+    "isolatedModules":      true,
+
+    /* Output */
+    "skipLibCheck":         true,
+    "noEmit":               true,
+
+    /* Paths */
+    "baseUrl":              ".",
+    "paths": {
+      "@/*":                ["./src/*"]
+    }
+  },
+  "include": ["src"],
+  "references": [{ "path": "./tsconfig.node.json" }]
+}

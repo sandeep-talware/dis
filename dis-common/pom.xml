@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
+         http://maven.apache.org/xsd/maven-4.0.0.xsd">
+
+    <modelVersion>4.0.0</modelVersion>
+
+    <!-- ============================================================
+         PARENT
+         ============================================================ -->
+    <parent>
+        <groupId>com.dis</groupId>
+        <artifactId>database-intelligence-system</artifactId>
+        <version>1.0.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>dis-common</artifactId>
+    <packaging>jar</packaging>
+    <name>DIS — Common</name>
+    <description>
+        Shared kernel module — pure Java 17, zero Spring dependency.
+        Contains:
+          - Domain enums     : DatabaseType, ToolName, QueryStatus, MigrationStatus, ToolCategory
+          - Domain records   : ConnectionProfile, QueryRequest, QueryResult,
+                               SchemaObject, ColumnAttribute, Relation
+          - JPA entities     : MigrationJob, SavedQuery, QueryHistory  (H2 persistence)
+          - Exception types  : DisException sealed hierarchy (7 subtypes)
+          - Utilities        : JsonUtils, EncryptionUtils (AES-256-GCM/PBKDF2), SqlSanitizer
+        No business logic — only contracts and data shapes used by all other modules.
+    </description>
+
+    <dependencies>
+
+        <!-- ── Jackson — JSON serialisation for all domain models ─────────── -->
+        <dependency>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+            <!-- version managed by Spring Boot BOM in parent -->
+        </dependency>
+        <dependency>
+            <groupId>com.fasterxml.jackson.datatype</groupId>
+            <artifactId>jackson-datatype-jsr310</artifactId>
+            <!-- Java 8+ date/time module — required for Instant serialisation -->
+        </dependency>
+
+        <!-- ── Jakarta Validation — Bean Validation 3.x annotations ──────── -->
+        <!-- Used on records and JPA entities; implementation provided at runtime
+             by Hibernate Validator in modules that have Spring Boot. -->
+        <dependency>
+            <groupId>jakarta.validation</groupId>
+            <artifactId>jakarta.validation-api</artifactId>
+        </dependency>
+
+        <!-- ── Jakarta Persistence — JPA annotations for H2 entities ──────── -->
+        <!-- JPA impl (Hibernate) provided by dis-app at runtime.
+             We only need the API here for @Entity, @Table, etc. -->
+        <dependency>
+            <groupId>jakarta.persistence</groupId>
+            <artifactId>jakarta.persistence-api</artifactId>
+        </dependency>
+
+        <!-- ── Hibernate Core — @JdbcTypeCode(SqlTypes.JSON) annotation ────── -->
+        <!-- Required for the JSON-column mapping on MigrationJob.tables and
+             SavedQuery.tags.  Hibernate is the JPA impl used by Spring Boot. -->
+        <dependency>
+            <groupId>org.hibernate.orm</groupId>
+            <artifactId>hibernate-core</artifactId>
+            <!-- version managed by Spring Boot BOM -->
+        </dependency>
+
+        <!-- ── Lombok — only for mutable JPA entities ────────────────────── -->
+        <!-- Records are immutable and need no Lombok.
+             MigrationJob, SavedQuery, QueryHistory use @Getter/@Setter/@Builder. -->
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <optional>true</optional>
+        </dependency>
+
+        <!-- ── Jakarta Annotation — @PostConstruct etc. on JPA entities ───── -->
+        <dependency>
+            <groupId>jakarta.annotation</groupId>
+            <artifactId>jakarta.annotation-api</artifactId>
+        </dependency>
+
+    </dependencies>
+
+</project>

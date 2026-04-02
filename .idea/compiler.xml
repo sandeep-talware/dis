@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="CompilerConfiguration">
+    <annotationProcessing>
+      <profile name="Annotation profile for Database Intelligence System — Parent" enabled="true">
+        <sourceOutputDir name="target/generated-sources/annotations" />
+        <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
+        <outputRelativeToContentRoot value="true" />
+        <processorPath useClasspath="false">
+          <entry name="$MAVEN_REPOSITORY$/org/projectlombok/lombok/1.18.32/lombok-1.18.32.jar" />
+          <entry name="$MAVEN_REPOSITORY$/org/mapstruct/mapstruct-processor/1.5.5.Final/mapstruct-processor-1.5.5.Final.jar" />
+          <entry name="$MAVEN_REPOSITORY$/org/projectlombok/lombok-mapstruct-binding/0.2.0/lombok-mapstruct-binding-0.2.0.jar" />
+        </processorPath>
+        <module name="dis-config" />
+        <module name="dis-frontend" />
+        <module name="dis-adapter" />
+        <module name="dis-app" />
+        <module name="dis-ai" />
+        <module name="dis-tools" />
+        <module name="dis-migration" />
+        <module name="dis-common" />
+        <module name="dis-api" />
+      </profile>
+    </annotationProcessing>
+  </component>
+  <component name="JavacSettings">
+    <option name="ADDITIONAL_OPTIONS_OVERRIDE">
+      <module name="dis-adapter" options="-parameters" />
+      <module name="dis-ai" options="-parameters" />
+      <module name="dis-api" options="-parameters" />
+      <module name="dis-app" options="-parameters" />
+      <module name="dis-common" options="-parameters" />
+      <module name="dis-config" options="-parameters" />
+      <module name="dis-frontend" options="-parameters" />
+      <module name="dis-migration" options="-parameters" />
+      <module name="dis-tools" options="-parameters" />
+    </option>
+  </component>
+</project>

@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
+         http://maven.apache.org/xsd/maven-4.0.0.xsd">
+
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.dis</groupId>
+        <artifactId>database-intelligence-system</artifactId>
+        <version>1.0.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>dis-api</artifactId>
+    <packaging>jar</packaging>
+    <n>DIS — REST API Layer</n>
+    <description>
+        Spring Boot REST API for the Database Intelligence System.
+
+        config/     ApiConfig (WebMvcConfig + CORS, OpenApiConfig, AsyncConfig)
+        dto/        7 request/response records (QueryRequest/Response, ConnectionActivate,
+                    MigrationPlanRequest, MigrationProgress, SavedQuery, ErrorResponse)
+        handler/    GlobalExceptionHandler — maps all DisException subtypes to HTTP codes
+        controller/
+          ConnectionController    GET/POST /api/connections/*
+          QueryController         POST /api/query, GET /api/query/history|suggestions|autocomplete
+          SchemaController        GET /api/schema/{connId}/objects|attributes|relations|values|metadata
+          MigrationController     POST/GET /api/migration/plan|start|validate|jobs, /{jobId}/progress|report|cancel
+          MigrationSseController  GET /api/migration/{jobId}/stream (SSE — Flux&lt;ServerSentEvent&gt;)
+          ToolController          GET /api/tools, POST /api/tools/execute
+          SavedQueryController    CRUD + POST /{id}/execute for /api/saved-queries
+    </description>
+
+    <dependencies>
+
+        <!-- ── Internal modules ──────────────────────────────────────────── -->
+        <dependency>
+            <groupId>com.dis</groupId>
+            <artifactId>dis-common</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.dis</groupId>
+            <artifactId>dis-config</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.dis</groupId>
+            <artifactId>dis-adapter</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.dis</groupId>
+            <artifactId>dis-tools</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.dis</groupId>
+            <artifactId>dis-ai</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.dis</groupId>
+            <artifactId>dis-migration</artifactId>
+        </dependency>
+
+        <!-- ── Spring Boot Web (REST + Tomcat) ───────────────────────────── -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
+
+        <!-- ── Spring Boot WebFlux (SSE via Flux<ServerSentEvent>) ──────── -->
+        <!-- Only the reactive types are used — Tomcat is still the web server.
+             MigrationSseController returns Flux<ServerSentEvent> which Spring MVC
+             handles via the reactive bridge. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-webflux</artifactId>
+        </dependency>
+
+        <!-- ── Spring Boot Validation (@Valid, @NotBlank etc.) ───────────── -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-validation</artifactId>
+        </dependency>
+
+        <!-- ── Spring Boot Data JPA (SavedQueryController EntityManager) ─── -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-jpa</artifactId>
+        </dependency>
+
+        <!-- ── Spring Boot Actuator (health, metrics) ───────────────────── -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-actuator</artifactId>
+        </dependency>
+
+        <!-- ── SpringDoc OpenAPI 2.x (Swagger UI for Spring Boot 3.x) ────── -->
+        <dependency>
+            <groupId>org.springdoc</groupId>
+            <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+            <!-- version managed by parent POM -->
+        </dependency>
+
+        <!-- ── Jakarta Persistence (@PersistenceContext on SavedQueryController) -->
+        <dependency>
+            <groupId>jakarta.persistence</groupId>
+            <artifactId>jakarta.persistence-api</artifactId>
+        </dependency>
+
+        <!-- ── Lombok ────────────────────────────────────────────────────── -->
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <optional>true</optional>
+        </dependency>
+
+        <!-- ── Spring Boot Test ──────────────────────────────────────────── -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- ── MockMvc (controller integration tests) ────────────────────── -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-test-autoconfigure</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+    </dependencies>
+
+</project>

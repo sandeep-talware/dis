@@ -1,0 +1,372 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
+         http://maven.apache.org/xsd/maven-4.0.0.xsd">
+
+    <modelVersion>4.0.0</modelVersion>
+
+    <!-- ============================================================
+         PARENT COORDINATES
+         Root aggregator POM — owns version strategy and build config
+         ============================================================ -->
+    <groupId>com.dis</groupId>
+    <artifactId>database-intelligence-system</artifactId>
+    <version>1.0.0-SNAPSHOT</version>
+    <packaging>pom</packaging>
+    <name>Database Intelligence System — Parent</name>
+    <description>
+        AI-powered, database-agnostic intelligence platform.
+        Orchestrates all sub-modules via Maven multi-module build.
+    </description>
+
+    <!-- ============================================================
+         MODULE DECLARATION — order matters for build reactor
+         ============================================================ -->
+    <modules>
+        <module>dis-common</module>
+        <module>dis-config</module>
+        <module>dis-adapter</module>
+        <module>dis-tools</module>
+        <module>dis-ai</module>
+        <module>dis-migration</module>
+        <module>dis-api</module>
+        <module>dis-app</module>
+        <module>dis-frontend</module>
+    </modules>
+
+    <!-- ============================================================
+         GLOBAL PROPERTIES — single source of truth for versions
+         ============================================================ -->
+    <properties>
+        <!-- Java -->
+        <java.version>17</java.version>
+        <maven.compiler.source>17</maven.compiler.source>
+        <maven.compiler.target>17</maven.compiler.target>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+
+        <!-- Spring Boot — aligns with BOM import below -->
+        <spring-boot.version>3.2.5</spring-boot.version>
+
+        <!-- LangChain4j — aligns with BOM import below -->
+        <langchain4j.version>0.31.0</langchain4j.version>
+
+        <!-- Code-generation / utilities -->
+        <lombok.version>1.18.32</lombok.version>
+        <mapstruct.version>1.5.5.Final</mapstruct.version>
+        <lombok-mapstruct-binding.version>0.2.0</lombok-mapstruct-binding.version>
+
+        <!-- API documentation -->
+        <springdoc.version>2.5.0</springdoc.version>
+
+        <!-- Database drivers -->
+        <ojdbc.version>23.4.0.24.05</ojdbc.version>
+        <postgresql.version>42.7.3</postgresql.version>
+        <mssql.version>12.6.3.jre11</mssql.version>
+
+        <!-- Security / encryption -->
+        <bouncy-castle.version>1.78.1</bouncy-castle.version>
+
+        <!-- YAML / config parsing -->
+        <snakeyaml.version>2.2</snakeyaml.version>
+
+        <!-- Testing -->
+        <testcontainers.version>1.19.8</testcontainers.version>
+
+        <!-- Build plugins -->
+        <maven-compiler-plugin.version>3.13.0</maven-compiler-plugin.version>
+        <maven-surefire-plugin.version>3.2.5</maven-surefire-plugin.version>
+        <maven-failsafe-plugin.version>3.2.5</maven-failsafe-plugin.version>
+        <maven-resources-plugin.version>3.3.1</maven-resources-plugin.version>
+        <frontend-maven-plugin.version>1.15.0</frontend-maven-plugin.version>
+        <node.version>v20.14.0</node.version>
+        <npm.version>10.7.0</npm.version>
+    </properties>
+
+    <!-- ============================================================
+         DEPENDENCY MANAGEMENT
+         All child modules inherit versions from here.
+         Children declare dependencies WITHOUT versions.
+         ============================================================ -->
+    <dependencyManagement>
+        <dependencies>
+
+            <!-- ── Spring Boot BOM ──────────────────────────────── -->
+            <!-- Imports Spring Boot's curated dependency versions.
+                 Must come before individual spring-boot starters so
+                 BOM versions take precedence. -->
+            <dependency>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-dependencies</artifactId>
+                <version>${spring-boot.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+
+            <!-- ── LangChain4j BOM ──────────────────────────────── -->
+            <!-- Aligns all langchain4j-* artifacts to the same version -->
+            <dependency>
+                <groupId>dev.langchain4j</groupId>
+                <artifactId>langchain4j-bom</artifactId>
+                <version>${langchain4j.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+
+            <!-- ── Internal modules ─────────────────────────────── -->
+            <dependency>
+                <groupId>com.dis</groupId>
+                <artifactId>dis-common</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.dis</groupId>
+                <artifactId>dis-config</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.dis</groupId>
+                <artifactId>dis-adapter</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.dis</groupId>
+                <artifactId>dis-tools</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.dis</groupId>
+                <artifactId>dis-ai</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.dis</groupId>
+                <artifactId>dis-migration</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.dis</groupId>
+                <artifactId>dis-api</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+
+            <!-- ── Lombok (compile-time annotation processor) ───── -->
+            <dependency>
+                <groupId>org.projectlombok</groupId>
+                <artifactId>lombok</artifactId>
+                <version>${lombok.version}</version>
+                <optional>true</optional>
+            </dependency>
+
+            <!-- ── MapStruct (compile-time mapper generator) ──────  -->
+            <dependency>
+                <groupId>org.mapstruct</groupId>
+                <artifactId>mapstruct</artifactId>
+                <version>${mapstruct.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.mapstruct</groupId>
+                <artifactId>mapstruct-processor</artifactId>
+                <version>${mapstruct.version}</version>
+            </dependency>
+
+            <!-- ── SpringDoc OpenAPI 2.x (Swagger UI for Boot 3) ── -->
+            <dependency>
+                <groupId>org.springdoc</groupId>
+                <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+                <version>${springdoc.version}</version>
+            </dependency>
+
+            <!-- ── LangChain4j core ─────────────────────────────── -->
+            <dependency>
+                <groupId>dev.langchain4j</groupId>
+                <artifactId>langchain4j</artifactId>
+                <version>${langchain4j.version}</version>
+            </dependency>
+
+            <!-- ── LangChain4j Google Gemini integration ────────── -->
+            <dependency>
+                <groupId>dev.langchain4j</groupId>
+                <artifactId>langchain4j-google-ai-gemini</artifactId>
+                <version>${langchain4j.version}</version>
+            </dependency>
+
+            <!-- ── LangChain4j Spring Boot auto-config ──────────── -->
+            <dependency>
+                <groupId>dev.langchain4j</groupId>
+                <artifactId>langchain4j-spring-boot-starter</artifactId>
+                <version>${langchain4j.version}</version>
+            </dependency>
+
+            <!-- ── Oracle JDBC (thin driver) ────────────────────── -->
+            <dependency>
+                <groupId>com.oracle.database.jdbc</groupId>
+                <artifactId>ojdbc11</artifactId>
+                <version>${ojdbc.version}</version>
+            </dependency>
+
+            <!-- ── PostgreSQL JDBC ──────────────────────────────── -->
+            <dependency>
+                <groupId>org.postgresql</groupId>
+                <artifactId>postgresql</artifactId>
+                <version>${postgresql.version}</version>
+            </dependency>
+
+            <!-- ── Microsoft SQL Server JDBC ────────────────────── -->
+            <dependency>
+                <groupId>com.microsoft.sqlserver</groupId>
+                <artifactId>mssql-jdbc</artifactId>
+                <version>${mssql.version}</version>
+            </dependency>
+
+            <!-- ── Bouncy Castle (AES-256 / strong crypto) ──────── -->
+            <dependency>
+                <groupId>org.bouncycastle</groupId>
+                <artifactId>bcprov-jdk18on</artifactId>
+                <version>${bouncy-castle.version}</version>
+            </dependency>
+
+            <!-- ── SnakeYAML (YAML config file parsing) ─────────── -->
+            <!-- Spring Boot BOM pins its own version; we override here
+                 only if a higher patch is needed. -->
+            <dependency>
+                <groupId>org.yaml</groupId>
+                <artifactId>snakeyaml</artifactId>
+                <version>${snakeyaml.version}</version>
+            </dependency>
+
+            <!-- ── Testcontainers BOM ───────────────────────────── -->
+            <dependency>
+                <groupId>org.testcontainers</groupId>
+                <artifactId>testcontainers-bom</artifactId>
+                <version>${testcontainers.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+
+        </dependencies>
+    </dependencyManagement>
+
+    <!-- ============================================================
+         COMMON DEPENDENCIES — inherited by ALL child modules
+         Keep this list minimal; prefer module-level declarations.
+         ============================================================ -->
+    <dependencies>
+        <!-- Lombok available everywhere (annotation processor, optional) -->
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <optional>true</optional>
+        </dependency>
+
+        <!-- JUnit 5 + Mockito available in all modules -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <!-- ============================================================
+         BUILD — plugin management shared across all modules
+         ============================================================ -->
+    <build>
+        <pluginManagement>
+            <plugins>
+
+                <!-- ── Java compiler — enforces Java 17 + annotation processors -->
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-compiler-plugin</artifactId>
+                    <version>${maven-compiler-plugin.version}</version>
+                    <configuration>
+                        <source>${java.version}</source>
+                        <target>${java.version}</target>
+                        <encoding>UTF-8</encoding>
+                        <!-- Annotation processor ordering matters:
+                             Lombok must run before MapStruct -->
+                        <annotationProcessorPaths>
+                            <path>
+                                <groupId>org.projectlombok</groupId>
+                                <artifactId>lombok</artifactId>
+                                <version>${lombok.version}</version>
+                            </path>
+                            <path>
+                                <groupId>org.mapstruct</groupId>
+                                <artifactId>mapstruct-processor</artifactId>
+                                <version>${mapstruct.version}</version>
+                            </path>
+                            <!-- Binds Lombok + MapStruct so Lombok-generated
+                                 getters/setters are visible to MapStruct -->
+                            <path>
+                                <groupId>org.projectlombok</groupId>
+                                <artifactId>lombok-mapstruct-binding</artifactId>
+                                <version>${lombok-mapstruct-binding.version}</version>
+                            </path>
+                        </annotationProcessorPaths>
+                        <compilerArgs>
+                            <!-- Enable all useful Java 17 preview / modern features -->
+                            <arg>-parameters</arg>
+                        </compilerArgs>
+                    </configuration>
+                </plugin>
+
+                <!-- ── Spring Boot Maven plugin (only activated in dis-app) -->
+                <plugin>
+                    <groupId>org.springframework.boot</groupId>
+                    <artifactId>spring-boot-maven-plugin</artifactId>
+                    <version>${spring-boot.version}</version>
+                    <configuration>
+                        <excludes>
+                            <exclude>
+                                <groupId>org.projectlombok</groupId>
+                                <artifactId>lombok</artifactId>
+                            </exclude>
+                        </excludes>
+                    </configuration>
+                </plugin>
+
+                <!-- ── Surefire — unit test runner -->
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-surefire-plugin</artifactId>
+                    <version>${maven-surefire-plugin.version}</version>
+                    <configuration>
+                        <includes>
+                            <include>**/*Test.java</include>
+                            <include>**/*Tests.java</include>
+                            <include>**/*Spec.java</include>
+                        </includes>
+                    </configuration>
+                </plugin>
+
+                <!-- ── Failsafe — integration test runner -->
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-failsafe-plugin</artifactId>
+                    <version>${maven-failsafe-plugin.version}</version>
+                </plugin>
+
+                <!-- ── Resources plugin — UTF-8 filtering -->
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-resources-plugin</artifactId>
+                    <version>${maven-resources-plugin.version}</version>
+                    <configuration>
+                        <encoding>UTF-8</encoding>
+                    </configuration>
+                </plugin>
+
+                <!-- ── Frontend Maven plugin (used only in dis-frontend) -->
+                <plugin>
+                    <groupId>com.github.eirslett</groupId>
+                    <artifactId>frontend-maven-plugin</artifactId>
+                    <version>${frontend-maven-plugin.version}</version>
+                </plugin>
+
+            </plugins>
+        </pluginManagement>
+    </build>
+
+</project>

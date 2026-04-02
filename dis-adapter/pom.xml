@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
+         http://maven.apache.org/xsd/maven-4.0.0.xsd">
+
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.dis</groupId>
+        <artifactId>database-intelligence-system</artifactId>
+        <version>1.0.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>dis-adapter</artifactId>
+    <packaging>jar</packaging>
+    <n>DIS — DB Adapter Layer</n>
+    <description>
+        Database adapter layer implementing Strategy + Abstract Factory + Template Method patterns.
+        Provides:
+          - DatabaseAdapter interface (Strategy) — unified contract for all DB engines
+          - SchemaExtractor interface — DDL extraction and data streaming for migration
+          - AbstractJdbcAdapter (Template Method) — HikariCP pool, retry, ResultSet mapping
+          - OracleAdapter, PostgreSQLAdapter, MSSQLAdapter — concrete engine implementations
+          - DefaultDatabaseAdapterFactory — creates and caches adapters per connection profile
+          - ResultSetMapper — JSON-aware ResultSet → List&lt;Map&gt; conversion
+          - SqlDialectHelper — per-DB pagination and date function helpers
+    </description>
+
+    <dependencies>
+
+        <!-- ── Internal: domain models from common ───────────────────────── -->
+        <dependency>
+            <groupId>com.dis</groupId>
+            <artifactId>dis-common</artifactId>
+        </dependency>
+
+        <!-- ── Spring Boot Starter (DI, @Component, @Value) ─────────────── -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter</artifactId>
+        </dependency>
+
+        <!-- ── Spring JDBC (NamedParameterJdbcTemplate, JdbcTemplate) ────── -->
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-jdbc</artifactId>
+        </dependency>
+
+        <!-- ── HikariCP — high-performance connection pooling ────────────── -->
+        <!-- Spring Boot BOM manages version. -->
+        <dependency>
+            <groupId>com.zaxxer</groupId>
+            <artifactId>HikariCP</artifactId>
+        </dependency>
+
+        <!-- ── Oracle JDBC (thin driver — ojdbc11 targets Java 11+/17+) ─── -->
+        <!-- Requires Oracle Maven repository or local ~/.m2 install.
+             Add <repositories> entry pointing to
+             https://maven.oracle.com if not already present in settings.xml -->
+        <dependency>
+            <groupId>com.oracle.database.jdbc</groupId>
+            <artifactId>ojdbc11</artifactId>
+            <!-- version managed by parent POM -->
+        </dependency>
+
+        <!-- ── PostgreSQL JDBC driver ─────────────────────────────────────── -->
+        <dependency>
+            <groupId>org.postgresql</groupId>
+            <artifactId>postgresql</artifactId>
+        </dependency>
+
+        <!-- ── Microsoft SQL Server JDBC driver ──────────────────────────── -->
+        <dependency>
+            <groupId>com.microsoft.sqlserver</groupId>
+            <artifactId>mssql-jdbc</artifactId>
+        </dependency>
+
+        <!-- ── Lombok (compile-time annotation processing) ───────────────── -->
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <optional>true</optional>
+        </dependency>
+
+        <!-- ── Testcontainers — integration tests with real DB images ──────  -->
+        <dependency>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>postgresql</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>mssqlserver</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <!-- H2 for AbstractJdbcAdapter unit tests (injects DataSource) -->
+        <dependency>
+            <groupId>com.h2database</groupId>
+            <artifactId>h2</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- ── Spring Boot Test ───────────────────────────────────────────── -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+    </dependencies>
+
+</project>

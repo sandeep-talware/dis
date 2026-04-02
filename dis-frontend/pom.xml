@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
+         http://maven.apache.org/xsd/maven-4.0.0.xsd">
+
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.dis</groupId>
+        <artifactId>database-intelligence-system</artifactId>
+        <version>1.0.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>dis-frontend</artifactId>
+    <packaging>jar</packaging>
+    <n>DIS — React Frontend</n>
+    <description>
+        ReactJS 18 + Material UI v5 single-page application.
+        The Maven build downloads Node/npm via frontend-maven-plugin,
+        runs `npm install` and `npm run build`, then packages the
+        compiled static assets into a JAR under
+        META-INF/resources/static/ so Spring Boot's embedded Tomcat
+        serves them at the root URL (/index.html).
+        No separate web server required.
+    </description>
+
+    <!-- This module has no Java source — pure frontend packaging -->
+    <dependencies/>
+
+    <build>
+        <!-- Point Maven at the directory containing package.json -->
+        <sourceDirectory>${project.basedir}/src</sourceDirectory>
+
+        <plugins>
+
+            <!-- ── frontend-maven-plugin ─────────────────────────────────
+                 Downloads Node.js + npm into .node/ (not global install),
+                 then runs npm scripts as Maven lifecycle phases. -->
+            <plugin>
+                <groupId>com.github.eirslett</groupId>
+                <artifactId>frontend-maven-plugin</artifactId>
+                <configuration>
+                    <!-- Downloads are cached in project root/.node -->
+                    <nodeVersion>${node.version}</nodeVersion>
+                    <npmVersion>${npm.version}</npmVersion>
+                    <!-- package.json lives directly in this module root -->
+                    <workingDirectory>${project.basedir}</workingDirectory>
+                    <installDirectory>${project.basedir}</installDirectory>
+                </configuration>
+                <executions>
+
+                    <!-- 1. Download Node.js + npm binaries -->
+                    <execution>
+                        <id>install-node-and-npm</id>
+                        <goals>
+                            <goal>install-node-and-npm</goal>
+                        </goals>
+                        <phase>generate-resources</phase>
+                    </execution>
+
+                    <!-- 2. npm install — resolves node_modules -->
+                    <execution>
+                        <id>npm-install</id>
+                        <goals>
+                            <goal>npm</goal>
+                        </goals>
+                        <phase>generate-resources</phase>
+                        <configuration>
+                            <arguments>install</arguments>
+                        </configuration>
+                    </execution>
+
+                    <!-- 3. npm run build — create production bundle in /build -->
+                    <execution>
+                        <id>npm-build</id>
+                        <goals>
+                            <goal>npm</goal>
+                        </goals>
+                        <phase>generate-resources</phase>
+                        <configuration>
+                            <arguments>run build</arguments>
+                            <environmentVariables>
+                                <!-- Disable source maps in production build -->
+                                <GENERATE_SOURCEMAP>false</GENERATE_SOURCEMAP>
+                                <!-- Point API calls to Spring Boot backend -->
+                                <REACT_APP_API_BASE_URL>http://localhost:8080/api/v1</REACT_APP_API_BASE_URL>
+                            </environmentVariables>
+                        </configuration>
+                    </execution>
+
+                </executions>
+            </plugin>
+
+            <!-- ── maven-resources-plugin ─────────────────────────────────
+                 Copies the React /build output into
+                 target/classes/META-INF/resources/static/
+                 so that the fat JAR (dis-app) can serve it. -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-resources-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>copy-react-build</id>
+                        <phase>prepare-package</phase>
+                        <goals>
+                            <goal>copy-resources</goal>
+                        </goals>
+                        <configuration>
+                            <outputDirectory>
+                                ${project.build.outputDirectory}/META-INF/resources/static
+                            </outputDirectory>
+                            <resources>
+                                <resource>
+                                    <directory>${project.basedir}/build</directory>
+                                    <filtering>false</filtering>
+                                </resource>
+                            </resources>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+
+        </plugins>
+    </build>
+
+</project>
